@@ -1,0 +1,16 @@
+[Unit]
+Description=LinkedIn MCP Server (streamable-http)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+# Serves the stickerdaniel/linkedin-mcp-server over streamable-http so the
+# NanoClaw agent container can reach it via host.docker.internal:8000/mcp.
+# Bind 0.0.0.0 so the Docker bridge gateway can connect (127.0.0.1 cannot).
+ExecStart=%h/.local/bin/uvx mcp-server-linkedin@latest --transport streamable-http --host 0.0.0.0 --port 8000
+Restart=on-failure
+RestartSec=5
+Environment=UV_HTTP_TIMEOUT=300
+
+[Install]
+WantedBy=default.target

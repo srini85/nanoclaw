@@ -57,6 +57,8 @@ When you learn something important:
 | Obsidian Notes | `/workspace/global/skills/obsidian.md` | Taking notes, searching vault, setting reminders |
 | Jira | `/workspace/global/skills/jira.md` | Viewing or managing Jira tickets |
 | Lookout CRM | `/workspace/global/skills/lookout.md` | Querying clients, workers, visits, or care plans |
+| HubSpot CRM | `/workspace/global/skills/hubspot.md` | Reading/writing contacts, deals, companies; logging emails or notes against a contact |
+| LinkedIn | `/workspace/global/skills/linkedin.md` | Looking up people/companies, searching jobs, reading the feed or inbox, (optionally) messaging |
 | AWS | `/workspace/global/skills/aws.md` | Working with AWS services |
 | Files & Images | `/workspace/global/skills/files.md` | Handling or sending attachments |
 | Documents | `/workspace/global/skills/documents.md` | Creating formatted ODT/PDF documents |

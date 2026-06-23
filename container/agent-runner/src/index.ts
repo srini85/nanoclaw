@@ -435,6 +435,39 @@ async function runQuery(
     log(`Additional directories: ${extraDirs.join(', ')}`);
   }
 
+  // LinkedIn MCP (host-side streamable-http server). Enabled when LINKEDIN_MCP_URL is set.
+  // Read tools are always allowed; the two write tools are gated behind LINKEDIN_ALLOW_WRITE.
+  const linkedinUrl = process.env.LINKEDIN_MCP_URL;
+  const linkedinReadTools = [
+    'get_person_profile',
+    'get_my_profile',
+    'get_sidebar_profiles',
+    'get_inbox',
+    'get_conversation',
+    'search_conversations',
+    'get_company_profile',
+    'get_company_posts',
+    'search_companies',
+    'get_company_employees',
+    'search_jobs',
+    'search_people',
+    'get_job_details',
+    'get_feed',
+    'close_session',
+  ];
+  const linkedinWriteTools = ['send_message', 'connect_with_person'];
+  const linkedinTools = linkedinUrl
+    ? [
+        ...linkedinReadTools,
+        ...(process.env.LINKEDIN_ALLOW_WRITE === 'true' ? linkedinWriteTools : []),
+      ].map((t) => `mcp__linkedin__${t}`)
+    : [];
+  if (linkedinUrl) {
+    log(
+      `LinkedIn MCP enabled (${linkedinTools.length} tools, write=${process.env.LINKEDIN_ALLOW_WRITE === 'true'})`,
+    );
+  }
+
   for await (const message of query({
     prompt: stream,
     options: {
@@ -469,6 +502,7 @@ async function runQuery(
         'Skill',
         'NotebookEdit',
         'mcp__nanoclaw__*',
+        ...linkedinTools,
       ],
       env: sdkEnv,
       permissionMode: 'bypassPermissions',
@@ -484,6 +518,9 @@ async function runQuery(
             NANOCLAW_IS_MAIN: containerInput.isMain ? '1' : '0',
           },
         },
+        ...(linkedinUrl
+          ? { linkedin: { type: 'http' as const, url: linkedinUrl } }
+          : {}),
       },
       hooks: {
         PreCompact: [

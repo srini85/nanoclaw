@@ -401,6 +401,20 @@ function buildContainerArgs(
     if (val) args.push('-e', `${key}=${val}`);
   }
 
+  // Pass HubSpot credentials if configured
+  const hubspotEnv = readEnvFile(['HUBSPOT_TOKEN', 'HUBSPOT_BASE_URL']);
+  for (const key of ['HUBSPOT_TOKEN', 'HUBSPOT_BASE_URL']) {
+    const val = hubspotEnv[key] || process.env[key];
+    if (val) args.push('-e', `${key}=${val}`);
+  }
+
+  // Pass LinkedIn MCP config if configured (host-side streamable-http server)
+  const linkedinEnv = readEnvFile(['LINKEDIN_MCP_URL', 'LINKEDIN_ALLOW_WRITE']);
+  for (const key of ['LINKEDIN_MCP_URL', 'LINKEDIN_ALLOW_WRITE']) {
+    const val = linkedinEnv[key] || process.env[key];
+    if (val) args.push('-e', `${key}=${val}`);
+  }
+
   // Pass claude-code-router config if enabled
   const routerEnv = readEnvFile([
     'CLAUDE_CODE_ROUTER_ENABLED',
