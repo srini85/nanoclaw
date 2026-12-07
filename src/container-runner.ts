@@ -312,6 +312,18 @@ function buildVolumeMounts(
   return mounts;
 }
 
+/** Join container args for logging, masking values of secret-looking env vars. */
+function redactArgs(args: string[]): string {
+  return args
+    .map((a) =>
+      a.replace(
+        /^([A-Z0-9_]*(?:TOKEN|SECRET|PASSWORD|API_KEY)[A-Z0-9_]*)=(?!placeholder$).+$/,
+        '$1=***',
+      ),
+    )
+    .join(' ');
+}
+
 function buildContainerArgs(
   mounts: VolumeMount[],
   containerName: string,
@@ -414,6 +426,22 @@ function buildContainerArgs(
     const val = linkedinEnv[key] || process.env[key];
     if (val) args.push('-e', `${key}=${val}`);
   }
+  // The host-side server requires a bearer token when bound to 0.0.0.0.
+  // Read it from the token file the systemd unit uses (never stored in .env).
+  if (linkedinEnv.LINKEDIN_MCP_URL || process.env.LINKEDIN_MCP_URL) {
+    const tokenFile = path.join(
+      process.env.HOME || '',
+      '.config',
+      'linkedin-mcp',
+      'http-token',
+    );
+    try {
+      const token = fs.readFileSync(tokenFile, 'utf-8').trim();
+      if (token) args.push('-e', `LINKEDIN_MCP_TOKEN=${token}`);
+    } catch {
+      logger.warn({ tokenFile }, 'LinkedIn MCP token file not found');
+    }
+  }
 
   // Pass claude-code-router config if enabled
   const routerEnv = readEnvFile([
@@ -492,7 +520,7 @@ export async function runContainerAgent(
         (m) =>
           `${m.hostPath} -> ${m.containerPath}${m.readonly ? ' (ro)' : ''}`,
       ),
-      containerArgs: containerArgs.join(' '),
+      containerArgs: redactArgs(containerArgs),
     },
     'Container mount configuration',
   );
@@ -722,7 +750,7 @@ export async function runContainerAgent(
         }
         logLines.push(
           `=== Container Args ===`,
-          containerArgs.join(' '),
+          redactArgs(containerArgs),
           ``,
           `=== Mounts ===`,
           mounts

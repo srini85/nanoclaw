@@ -195,6 +195,29 @@ trailing slash: `LINKEDIN_MCP_URL=http://host.docker.internal:8000/mcp/`.
 LinkedIn sessions expire and can hit security checkpoints. Re-run
 `uvx mcp-server-linkedin@latest --login`, then `systemctl --user restart linkedin-mcp`.
 
+### Server crash-loops: "HTTP transport on 0.0.0.0 ... no client token is set"
+Newer `mcp-server-linkedin` releases require a bearer token when bound to a
+non-loopback host. The shipped unit passes `--http-token-file
+%h/.config/linkedin-mcp/http-token`; create it once:
+
+```bash
+mkdir -p ~/.config/linkedin-mcp && chmod 700 ~/.config/linkedin-mcp
+(umask 077; openssl rand -hex 32 > ~/.config/linkedin-mcp/http-token)
+```
+
+`src/container-runner.ts` reads that file and passes it to the container as
+`LINKEDIN_MCP_TOKEN`; the agent-runner sends it as `Authorization: Bearer`.
+
+### Container gets 421 Misdirected Request
+FastMCP's DNS-rebinding protection rejects `Host: host.docker.internal:8000`.
+The unit sets `FASTMCP_HTTP_ALLOWED_HOSTS` (a JSON list; the whole
+`Environment=` line must be single-quoted so systemd keeps the inner quotes).
+
+### Login on a headless host reached over Tailscale
+Tailscale SSH (`tailscale up --ssh`) does not support X11 forwarding. For the
+one-time `--login`, SSH to the host's LAN IP (OpenSSH) with X11 forwarding
+instead of the `*.ts.net` name.
+
 ### Headless host (no browser for login)
 Do the `--login` on any machine with a browser, then copy `~/.linkedin-mcp` to
 the server. Or run the server via Docker with the profile mounted:

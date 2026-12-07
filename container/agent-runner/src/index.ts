@@ -519,7 +519,19 @@ async function runQuery(
           },
         },
         ...(linkedinUrl
-          ? { linkedin: { type: 'http' as const, url: linkedinUrl } }
+          ? {
+              linkedin: {
+                type: 'http' as const,
+                url: linkedinUrl,
+                ...(process.env.LINKEDIN_MCP_TOKEN
+                  ? {
+                      headers: {
+                        Authorization: `Bearer ${process.env.LINKEDIN_MCP_TOKEN}`,
+                      },
+                    }
+                  : {}),
+              },
+            }
           : {}),
       },
       hooks: {
