@@ -195,6 +195,23 @@ trailing slash: `LINKEDIN_MCP_URL=http://host.docker.internal:8000/mcp/`.
 LinkedIn sessions expire and can hit security checkpoints. Re-run
 `uvx mcp-server-linkedin@latest --login`, then `systemctl --user restart linkedin-mcp`.
 
+### Extra tools (`linkedin_mcp_extras.py`)
+The unit launches the server through `linkedin_mcp_extras.py`, which registers
+NanoClaw-specific tools on the same in-process browser session:
+
+- `get_recent_connections(limit, check_messages)` — newest 1st-degree
+  connections from My Network > Connections; with `check_messages=true` each
+  entry gets `has_conversation` (messaging search per person, ~5 s each).
+  Used by the `linkedin-new-connections` container skill.
+
+Install/update: `mkdir -p ~/.config/linkedin-mcp && cp
+.claude/skills/add-linkedin/linkedin_mcp_extras.py ~/.config/linkedin-mcp/`
+then restart the unit. The server version is **pinned** in the unit
+(`--from mcp-server-linkedin==X.Y.Z`) because the extras use server internals
+(`get_ready_extractor`, `extractor._person._navigator/_session`) and because
+`@latest` upgrades have broken startup before. To upgrade: bump the pin,
+restart, and run `get_recent_connections(limit=5, check_messages=true)`.
+
 ### Server crash-loops: "HTTP transport on 0.0.0.0 ... no client token is set"
 Newer `mcp-server-linkedin` releases require a bearer token when bound to a
 non-loopback host. The shipped unit passes `--http-token-file

@@ -453,9 +453,15 @@ async function runQuery(
     'search_people',
     'get_job_details',
     'get_feed',
+    'search_posts',
+    'get_recent_connections', // NanoClaw extra (linkedin_mcp_extras.py)
     'close_session',
   ];
-  const linkedinWriteTools = ['send_message', 'connect_with_person'];
+  const linkedinWriteTools = [
+    'send_message',
+    'reply_to_conversation',
+    'connect_with_person',
+  ];
   const linkedinTools = linkedinUrl
     ? [
         ...linkedinReadTools,
